@@ -1,0 +1,1214 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>大叔點人頭｜網頁版</title>
+  <style>
+    :root{
+      --bg:#0b0d12;
+      --panel:#121725;
+      --panel2:#0f1420;
+      --text:#e8ecff;
+      --muted:#9aa6c2;
+      --accent:#6ae4ff;
+      --warn:#ffcc66;
+      --danger:#ff5c7a;
+      --ok:#58ff9b;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 12px 32px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{
+      box-sizing:border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Helvetica Neue", Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 700px at 20% -10%, rgba(106,228,255,.18), transparent 55%),
+                  radial-gradient(900px 600px at 100% 0%, rgba(255,92,122,.14), transparent 60%),
+                  radial-gradient(900px 700px at 50% 110%, rgba(88,255,155,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      overflow:hidden;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* Menu Screen */
+    #menuScreen{
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 100;
+      opacity: 1;
+      transition: opacity 0.5s ease;
+    }
+    #menuScreen.hidden{
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .menu-container{
+      max-width: 600px;
+      width: 100%;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+      padding: 48px 40px;
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .logo{
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .logo-icon{
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 24px;
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(5deg); }
+    }
+    .logo h1{
+      margin: 0;
+      font-size: 42px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--ok));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 2px;
+    }
+    .logo p{
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .menu-section{
+      margin-bottom: 32px;
+    }
+    .menu-section h3{
+      margin: 0 0 16px;
+      font-size: 16px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .menu-row{
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .menu-row label{
+      flex: 1;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .menu-row input,
+    .menu-row select{
+      flex: 0 0 140px;
+      background: rgba(15,20,32,.75);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      outline: none;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+    .menu-row input:focus,
+    .menu-row select:focus{
+      border-color: rgba(106,228,255,.6);
+      box-shadow: 0 0 0 4px rgba(106,228,255,.12);
+    }
+
+    .penalty-input{
+      flex: 1 !important;
+    }
+
+    .menu-hint{
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .start-btn{
+      width: 100%;
+      cursor: pointer;
+      border: none;
+      border-radius: 16px;
+      padding: 18px;
+      font-weight: 800;
+      font-size: 18px;
+      color: #001019;
+      background: linear-gradient(135deg, var(--accent), var(--ok));
+      box-shadow: 0 8px 24px rgba(106,228,255,.35);
+      transition: all 0.2s ease;
+      margin-top: 16px;
+    }
+    .start-btn:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(106,228,255,.45);
+    }
+    .start-btn:active{
+      transform: translateY(0);
+    }
+
+    /* Game Screen */
+    #gameScreen{
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+    #gameScreen.active{
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .game-header{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 32px;
+      background: rgba(18,23,37,.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0,0,0,.3);
+      z-index: 10;
+    }
+
+    .game-title{
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0;
+      background: linear-gradient(135deg, var(--accent), var(--ok));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .game-stats{
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15,20,32,.80);
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .stat-pill b{
+      color: var(--text);
+      font-weight: 700;
+    }
+    .stat-pill .dot{
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(106,228,255,.15);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .game-controls{
+      display: flex;
+      gap: 8px;
+    }
+    .icon-btn{
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.08);
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      padding: 0;
+    }
+    .icon-btn:hover{
+      background: rgba(255,255,255,.14);
+      border-color: rgba(106,228,255,.4);
+    }
+    .icon-btn svg{
+      width: 20px;
+      height: 20px;
+      fill: var(--text);
+    }
+    .icon-btn.danger:hover{
+      background: rgba(255,92,122,.20);
+      border-color: var(--danger);
+    }
+    .icon-btn:disabled{
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .game-content{
+      flex: 1;
+      overflow: auto;
+      padding: 32px;
+    }
+
+    .grid{
+      display: grid;
+      gap: 16px;
+      max-width: 1400px;
+      margin: 0 auto;
+      justify-content: center;
+    }
+
+    .cell{
+      position: relative;
+      border-radius: 20px;
+      border: 2px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      padding: 16px;
+      text-align: center;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      user-select: none;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: hidden;
+    }
+    .cell::before{
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(106,228,255,.0), rgba(88,255,155,.0));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .cell:hover::before{
+      opacity: 1;
+    }
+    .cell:hover{
+      transform: translateY(-4px) scale(1.02);
+      border-color: rgba(106,228,255,.5);
+      box-shadow: 0 12px 32px rgba(106,228,255,.25);
+    }
+    .cell:active{
+      transform: translateY(-2px) scale(1.01);
+    }
+
+    .cell-icon{
+      width: 60px;
+      height: 60px;
+      filter: drop-shadow(0 8px 16px rgba(0,0,0,.4));
+      transition: transform 0.3s ease;
+    }
+    .cell:hover .cell-icon{
+      transform: scale(1.1) rotate(5deg);
+    }
+
+    .cell-badge{
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: rgba(15,20,32,.70);
+      transition: all 0.2s ease;
+    }
+
+    .cell-index{
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .cell.revealed{
+      cursor: default;
+      animation: reveal 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes reveal {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    .cell.revealed::before{
+      opacity: 0;
+    }
+    .cell.revealed:hover{
+      transform: none;
+      border-color: var(--border);
+      box-shadow: none;
+    }
+
+    .cell.safe{
+      background: linear-gradient(180deg, rgba(88,255,155,.15), rgba(88,255,155,.05));
+      border-color: rgba(88,255,155,.35);
+    }
+    .cell.safe .cell-badge{
+      background: rgba(88,255,155,.20);
+      color: var(--ok);
+      border-color: rgba(88,255,155,.4);
+    }
+
+    .cell.bomb{
+      background: linear-gradient(180deg, rgba(255,92,122,.20), rgba(255,92,122,.08));
+      border-color: rgba(255,92,122,.45);
+      animation: shake 0.5s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px) rotate(-2deg); }
+      75% { transform: translateX(8px) rotate(2deg); }
+    }
+    .cell.bomb .cell-badge{
+      background: rgba(255,92,122,.25);
+      color: var(--danger);
+      border-color: rgba(255,92,122,.5);
+    }
+
+    .game-log{
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 600px;
+      width: calc(100% - 48px);
+      max-height: 200px;
+      overflow: auto;
+      background: rgba(18,23,37,.95);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.6);
+      z-index: 50;
+    }
+
+    .log-entry{
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      animation: slideInLog 0.3s ease;
+    }
+    @keyframes slideInLog {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .log-entry:last-child{
+      margin-bottom: 0;
+    }
+    .log-entry strong{
+      color: var(--text);
+      font-weight: 700;
+    }
+    .log-entry .badge-log{
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .badge-log.danger{
+      background: rgba(255,92,122,.25);
+      color: var(--danger);
+    }
+    .badge-log.ok{
+      background: rgba(88,255,155,.25);
+      color: var(--ok);
+    }
+    .badge-log.info{
+      background: rgba(106,228,255,.25);
+      color: var(--accent);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      body{
+        padding: 0;
+      }
+
+      .menu-container{
+        padding: 32px 24px;
+        border-radius: 16px;
+        margin: 16px;
+      }
+
+      .logo-icon{
+        width: 90px;
+        height: 90px;
+      }
+
+      .logo h1{
+        font-size: 32px;
+      }
+
+      .logo p{
+        font-size: 14px;
+      }
+
+      .menu-section{
+        margin-bottom: 24px;
+      }
+
+      .menu-row{
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .menu-row label{
+        flex: none;
+      }
+
+      .menu-row input,
+      .menu-row select{
+        flex: none;
+        width: 100%;
+      }
+
+      .penalty-input{
+        width: 100% !important;
+      }
+
+      .start-btn{
+        padding: 16px;
+        font-size: 16px;
+      }
+
+      .game-header{
+        flex-direction: column;
+        gap: 12px;
+        padding: 12px 16px;
+      }
+
+      .game-title{
+        font-size: 18px;
+      }
+
+      .game-stats{
+        width: 100%;
+        justify-content: flex-start;
+        overflow-x: auto;
+        gap: 8px;
+        padding-bottom: 4px;
+      }
+
+      .stat-pill{
+        font-size: 12px;
+        padding: 6px 10px;
+        white-space: nowrap;
+      }
+
+      .game-controls{
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .icon-btn{
+        width: 36px;
+        height: 36px;
+      }
+
+      .icon-btn svg{
+        width: 18px;
+        height: 18px;
+      }
+
+      .game-content{
+        padding: 16px 12px 180px;
+      }
+
+      .grid{
+        gap: 10px;
+      }
+
+      .cell{
+        min-height: 100px;
+        padding: 10px;
+        border-radius: 16px;
+      }
+
+      .cell-icon{
+        width: 45px;
+        height: 45px;
+      }
+
+      .cell-badge{
+        font-size: 11px;
+        padding: 4px 10px;
+      }
+
+      .cell-index{
+        font-size: 10px;
+      }
+
+      .game-log{
+        bottom: 12px;
+        width: calc(100% - 24px);
+        max-height: 150px;
+        padding: 12px 16px;
+        border-radius: 12px;
+      }
+
+      .log-entry{
+        font-size: 13px;
+        margin-bottom: 8px;
+      }
+
+      .badge-log{
+        font-size: 10px;
+        padding: 2px 6px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .menu-container{
+        margin: 8px;
+        padding: 24px 20px;
+      }
+
+      .logo{
+        margin-bottom: 32px;
+      }
+
+      .logo-icon{
+        width: 80px;
+        height: 80px;
+        margin-bottom: 16px;
+      }
+
+      .logo h1{
+        font-size: 28px;
+      }
+
+      .game-stats{
+        gap: 6px;
+      }
+
+      .stat-pill{
+        font-size: 11px;
+        padding: 5px 8px;
+      }
+
+      .game-content{
+        padding: 12px 8px 160px;
+      }
+
+      .grid{
+        gap: 8px;
+      }
+
+      .cell{
+        min-height: 85px;
+        padding: 8px;
+        border-radius: 12px;
+      }
+
+      .cell-icon{
+        width: 38px;
+        height: 38px;
+      }
+
+      .cell-badge{
+        font-size: 10px;
+        padding: 3px 8px;
+      }
+
+      .cell-index{
+        font-size: 9px;
+      }
+
+      .game-log{
+        max-height: 120px;
+        padding: 10px 12px;
+      }
+
+      .log-entry{
+        font-size: 12px;
+      }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255,255,255,.03);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,.15);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255,255,255,.25);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Menu Screen -->
+  <div id="menuScreen">
+    <div class="menu-container">
+      <div class="logo">
+        <svg class="logo-icon" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="60" r="58" fill="url(#grad1)" opacity="0.2"/>
+          <circle cx="60" cy="60" r="45" fill="url(#grad2)"/>
+          <circle cx="45" cy="50" r="6" fill="#0b0d12"/>
+          <circle cx="75" cy="50" r="6" fill="#0b0d12"/>
+          <path d="M 45 70 Q 60 80 75 70" stroke="#0b0d12" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <defs>
+            <linearGradient id="grad1" x1="0" y1="0" x2="120" y2="120">
+              <stop offset="0%" stop-color="#6ae4ff"/>
+              <stop offset="100%" stop-color="#58ff9b"/>
+            </linearGradient>
+            <linearGradient id="grad2" x1="0" y1="0" x2="120" y2="120">
+              <stop offset="0%" stop-color="#6ae4ff"/>
+              <stop offset="100%" stop-color="#58ff9b"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <h1>大叔點人頭</h1>
+        <p>點擊運氣,挑戰命運<br>誰能笑到最後?</p>
+      </div>
+
+      <div class="menu-section">
+        <h3>遊戲設定</h3>
+        <div class="menu-row">
+          <label>玩家人數</label>
+          <input id="menuPlayers" type="number" min="2" max="12" value="4" />
+        </div>
+        <div class="menu-row">
+          <label>人頭數量</label>
+          <input id="menuFaces" type="number" min="2" max="64" value="4" />
+        </div>
+        <div class="menu-row">
+          <label>炸彈數量</label>
+          <input id="menuBombs" type="number" min="1" max="10" value="1" />
+        </div>
+      </div>
+
+      <div class="menu-section">
+        <h3>遊戲規則</h3>
+        <div class="menu-row">
+          <label>出局規則</label>
+          <select id="menuMode">
+            <option value="eliminate" selected>踩到炸彈就出局</option>
+            <option value="drink">踩到炸彈只記懲罰</option>
+          </select>
+        </div>
+        <div class="menu-row">
+          <label>懲罰內容</label>
+          <input id="menuPenalty" class="penalty-input" type="text" value="喝一口水（或一口酒）" />
+        </div>
+        <p class="menu-hint">💡 人頭越多越刺激，炸彈越多越考驗運氣</p>
+      </div>
+
+      <button class="start-btn" id="menuStartBtn">開始遊戲</button>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="gameScreen">
+    <div class="game-header">
+      <h2 class="game-title">大叔點人頭</h2>
+
+      <div class="game-stats">
+        <div class="stat-pill">
+          <span class="dot"></span>
+          <span>目前玩家：<b id="currentPlayer">-</b></span>
+        </div>
+        <div class="stat-pill">
+          <span>存活：<b id="aliveCount">-</b></span>
+        </div>
+        <div class="stat-pill">
+          <span>剩餘炸彈：<b id="bombsLeft">-</b></span>
+        </div>
+        <div class="stat-pill">
+          <span>已點：<b id="pickedCount">-</b></span>
+        </div>
+      </div>
+
+      <div class="game-controls">
+        <button class="icon-btn" id="newGameBtn" title="新遊戲">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="backBtn" title="返回選單">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+          </svg>
+        </button>
+        <button class="icon-btn danger" id="revealBtn" title="揭曉全部">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="game-content">
+      <div id="gameGrid" class="grid"></div>
+    </div>
+
+    <div class="game-log" id="gameLog"></div>
+  </div>
+
+  <script>
+  (() => {
+    // SVG Icons
+    const ICONS = {
+      person: `<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="35" r="18" fill="url(#personGrad)"/>
+        <path d="M 30 85 Q 30 60 50 60 Q 70 60 70 85 Z" fill="url(#personGrad)"/>
+        <defs>
+          <linearGradient id="personGrad" x1="0" y1="0" x2="100" y2="100">
+            <stop offset="0%" stop-color="#6ae4ff"/>
+            <stop offset="100%" stop-color="#58ff9b"/>
+          </linearGradient>
+        </defs>
+      </svg>`,
+
+      bomb: `<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="55" r="30" fill="url(#bombGrad)"/>
+        <path d="M 50 25 L 55 10 M 55 10 L 60 15 M 55 10 L 50 15" stroke="#ff5c7a" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="50" cy="55" r="22" fill="#1a0006" opacity="0.3"/>
+        <path d="M 40 50 L 45 55 L 40 60" stroke="#ffcc66" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <defs>
+          <radialGradient id="bombGrad">
+            <stop offset="0%" stop-color="#ff5c7a"/>
+            <stop offset="100%" stop-color="#8b0020"/>
+          </radialGradient>
+        </defs>
+      </svg>`,
+
+      safe: `<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="35" fill="url(#safeGrad)"/>
+        <path d="M 30 50 L 45 65 L 75 35" stroke="#0b0d12" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <defs>
+          <radialGradient id="safeGrad">
+            <stop offset="0%" stop-color="#58ff9b"/>
+            <stop offset="100%" stop-color="#00b359"/>
+          </radialGradient>
+        </defs>
+      </svg>`
+    };
+
+    // Elements
+    const menuScreen = document.getElementById('menuScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const menuStartBtn = document.getElementById('menuStartBtn');
+
+    const menuPlayers = document.getElementById('menuPlayers');
+    const menuFaces = document.getElementById('menuFaces');
+    const menuBombs = document.getElementById('menuBombs');
+    const menuMode = document.getElementById('menuMode');
+    const menuPenalty = document.getElementById('menuPenalty');
+
+    const currentPlayerEl = document.getElementById('currentPlayer');
+    const aliveCountEl = document.getElementById('aliveCount');
+    const bombsLeftEl = document.getElementById('bombsLeft');
+    const pickedCountEl = document.getElementById('pickedCount');
+
+    const gameGrid = document.getElementById('gameGrid');
+    const gameLog = document.getElementById('gameLog');
+
+    const newGameBtn = document.getElementById('newGameBtn');
+    const backBtn = document.getElementById('backBtn');
+    const revealBtn = document.getElementById('revealBtn');
+
+    let state = null;
+
+    // Utilities
+    function clamp(n, a, b) {
+      return Math.max(a, Math.min(b, n));
+    }
+
+    function randInt(max) {
+      return Math.floor(Math.random() * max);
+    }
+
+    function uniqueRandomIndices(count, max) {
+      const set = new Set();
+      while (set.size < count) {
+        set.add(randInt(max));
+      }
+      return [...set];
+    }
+
+    function log(msg, type = 'info') {
+      const entry = document.createElement('div');
+      entry.className = 'log-entry';
+
+      const badgeClass = type === 'danger' ? 'danger' : type === 'ok' ? 'ok' : 'info';
+      const badgeText = type === 'danger' ? '爆炸' : type === 'ok' ? '安全' : type === 'win' ? '結束' : '提示';
+
+      entry.innerHTML = `<span class="badge-log ${badgeClass}">${badgeText}</span><strong>${msg}</strong>`;
+      gameLog.insertBefore(entry, gameLog.firstChild);
+
+      // Keep only last 10 entries
+      while (gameLog.children.length > 10) {
+        gameLog.removeChild(gameLog.lastChild);
+      }
+    }
+
+    // Game logic
+    function buildNewGame(config) {
+      // 玩家人數限制在 2-12 人之間
+      const players = clamp(parseInt(config.players, 10), 2, 12);
+
+      // 人頭數量限制在 2-64 之間（改成最小 2，讓遊戲更靈活）
+      const faces = clamp(parseInt(config.faces, 10), 2, 64);
+
+      // 炸彈數量限制
+      let bombs = clamp(parseInt(config.bombs, 10), 1, 10);
+      // 確保炸彈數量不超過人頭數量的一半
+      bombs = Math.min(bombs, Math.floor(faces / 2));
+
+      // 建立玩家列表
+      const playerList = Array.from({ length: players }, (_, i) => ({
+        id: i,
+        name: `玩家${i + 1}`,
+        alive: true,
+        penalties: 0
+      }));
+
+      // 隨機產生炸彈位置（不重複）
+      const bombIdx = new Set(uniqueRandomIndices(bombs, faces));
+
+      // 建立所有格子
+      const cells = Array.from({ length: faces }, (_, i) => ({
+        i,
+        isBomb: bombIdx.has(i),
+        revealed: false,
+        pickedBy: null
+      }));
+
+      return {
+        config: {
+          players,
+          faces,
+          bombs,
+          mode: config.mode,
+          penalty: config.penalty
+        },
+        players: playerList,
+        turn: 0,
+        picked: 0,
+        bombsHit: 0,
+        gameOver: false,
+        cells
+      };
+    }
+
+    function currentPlayer() {
+      if (!state) return null;
+      const n = state.players.length;
+      for (let k = 0; k < n; k++) {
+        const idx = (state.turn + k) % n;
+        if (state.players[idx].alive) return state.players[idx];
+      }
+      return null;
+    }
+
+    function alivePlayers() {
+      return state.players.filter(p => p.alive);
+    }
+
+    function updateHUD() {
+      const cp = currentPlayer();
+      currentPlayerEl.textContent = cp ? cp.name : '-';
+      aliveCountEl.textContent = state ? `${alivePlayers().length}/${state.players.length}` : '-';
+      bombsLeftEl.textContent = state ? `${state.config.bombs - state.bombsHit}` : '-';
+      pickedCountEl.textContent = state ? `${state.picked}/${state.config.faces}` : '-';
+
+      revealBtn.disabled = !state || state.gameOver;
+    }
+
+    function calculateGridLayout() {
+      const totalCells = state.cells.length;
+      const cols = Math.ceil(Math.sqrt(totalCells));
+
+      let cellSize;
+      if (window.innerWidth <= 480) {
+        // Small phones: smaller cells to fit more
+        const availableWidth = window.innerWidth - 16; // 8px padding on each side
+        const maxCellWidth = Math.floor((availableWidth - (cols - 1) * 8) / cols);
+        cellSize = Math.min(maxCellWidth, 75) + 'px';
+      } else if (window.innerWidth <= 768) {
+        // Tablets and larger phones
+        const availableWidth = window.innerWidth - 24; // 12px padding on each side
+        const maxCellWidth = Math.floor((availableWidth - (cols - 1) * 10) / cols);
+        cellSize = Math.min(maxCellWidth, 90) + 'px';
+      } else {
+        // Desktop
+        cellSize = '110px';
+      }
+
+      return { cols, cellSize };
+    }
+
+    function renderBoard() {
+      gameGrid.innerHTML = '';
+      if (!state) return;
+
+      // Calculate grid columns for square-ish layout
+      const { cols, cellSize } = calculateGridLayout();
+      gameGrid.style.gridTemplateColumns = `repeat(${cols}, ${cellSize})`;
+
+      state.cells.forEach(cell => {
+        const div = document.createElement('div');
+        div.className = 'cell';
+
+        if (cell.revealed) {
+          div.classList.add('revealed');
+          div.classList.add(cell.isBomb ? 'bomb' : 'safe');
+        }
+
+        const icon = document.createElement('div');
+        icon.className = 'cell-icon';
+        icon.innerHTML = cell.revealed
+          ? (cell.isBomb ? ICONS.bomb : ICONS.safe)
+          : ICONS.person;
+
+        const badge = document.createElement('div');
+        badge.className = 'cell-badge';
+        badge.textContent = cell.revealed
+          ? (cell.isBomb ? '炸彈' : '安全')
+          : '點我';
+
+        const index = document.createElement('div');
+        index.className = 'cell-index';
+        index.textContent = cell.revealed ? '已揭曉' : `#${cell.i + 1}`;
+
+        div.appendChild(icon);
+        div.appendChild(badge);
+        div.appendChild(index);
+
+        if (!cell.revealed && !state.gameOver) {
+          div.addEventListener('click', () => pickCell(cell.i));
+        }
+
+        gameGrid.appendChild(div);
+      });
+    }
+
+    function endGameIfNeeded() {
+      const bombsAllHit = state.bombsHit >= state.config.bombs;
+      const onlyOneLeft = alivePlayers().length <= 1;
+      const allRevealed = state.picked >= state.config.faces;
+
+      if (bombsAllHit || onlyOneLeft || allRevealed) {
+        state.gameOver = true;
+
+        const alive = alivePlayers();
+        if (state.config.mode === 'eliminate') {
+          if (alive.length === 1) {
+            log(`恭喜 ${alive[0].name} 存活到最後！`, 'win');
+          } else if (alive.length === 0) {
+            log(`全員出局！`, 'win');
+          } else {
+            log(`遊戲結束！存活者：${alive.map(p => p.name).join('、')}`, 'win');
+          }
+        } else {
+          const minPen = Math.min(...state.players.map(p => p.penalties));
+          const winners = state.players.filter(p => p.penalties === minPen);
+          log(`遊戲結束！最低懲罰 ${minPen} 次，勝者：${winners.map(p => p.name).join('、')}`, 'win');
+        }
+      }
+    }
+
+    function nextTurn() {
+      // 找下一個還活著的玩家
+      const n = state.players.length;
+      for (let i = 1; i <= n; i++) {
+        const nextIdx = (state.turn + i) % n;
+        if (state.players[nextIdx].alive) {
+          state.turn = nextIdx;
+          return;
+        }
+      }
+      // 如果沒有活著的玩家，保持不變
+    }
+
+    function pickCell(i) {
+      if (!state || state.gameOver) return;
+
+      const cell = state.cells[i];
+      if (!cell || cell.revealed) return;
+
+      const cp = currentPlayer();
+      if (!cp) return;
+
+      cell.revealed = true;
+      cell.pickedBy = cp.id;
+      state.picked += 1;
+
+      if (cell.isBomb) {
+        state.bombsHit += 1;
+
+        if (state.config.mode === 'eliminate') {
+          cp.alive = false;
+          log(`${cp.name} 點到炸彈！${state.config.penalty}。此人已出局。`, 'danger');
+        } else {
+          cp.penalties += 1;
+          log(`${cp.name} 點到炸彈！${state.config.penalty}。累計懲罰 ${cp.penalties} 次。`, 'danger');
+        }
+      } else {
+        log(`${cp.name} 安全通過！`, 'ok');
+      }
+
+      nextTurn();
+      endGameIfNeeded();
+      updateHUD();
+      renderBoard();
+    }
+
+    function startGame() {
+      const config = {
+        players: menuPlayers.value,
+        faces: menuFaces.value,
+        bombs: menuBombs.value,
+        mode: menuMode.value,
+        penalty: menuPenalty.value.trim() || '喝一口水（或一口酒）'
+      };
+
+      state = buildNewGame(config);
+      gameLog.innerHTML = '';
+      log(`新遊戲開始！${state.config.players} 位玩家、${state.config.faces} 個人頭、${state.config.bombs} 個炸彈`, 'info');
+
+      updateHUD();
+      renderBoard();
+
+      menuScreen.classList.add('hidden');
+      setTimeout(() => {
+        gameScreen.classList.add('active');
+      }, 300);
+    }
+
+    function backToMenu() {
+      gameScreen.classList.remove('active');
+      setTimeout(() => {
+        menuScreen.classList.remove('hidden');
+      }, 300);
+    }
+
+    function revealAll() {
+      if (!state || state.gameOver) return;
+      state.cells.forEach(c => c.revealed = true);
+      state.gameOver = true;
+      log('全部揭曉！', 'info');
+      updateHUD();
+      renderBoard();
+    }
+
+    // Event listeners
+    menuStartBtn.addEventListener('click', startGame);
+    newGameBtn.addEventListener('click', () => {
+      if (confirm('確定要開始新遊戲嗎？當前進度將會遺失。')) {
+        startGame();
+      }
+    });
+    backBtn.addEventListener('click', () => {
+      if (confirm('確定要返回選單嗎？當前進度將會遺失。')) {
+        backToMenu();
+      }
+    });
+    revealBtn.addEventListener('click', () => {
+      if (confirm('確定要揭曉全部嗎？')) {
+        revealAll();
+      }
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+
+      const k = e.key.toLowerCase();
+      if (k === 'n' && gameScreen.classList.contains('active')) {
+        newGameBtn.click();
+      }
+      if (k === 'escape' && gameScreen.classList.contains('active')) {
+        backBtn.click();
+      }
+      if (k === 'v' && gameScreen.classList.contains('active')) {
+        revealBtn.click();
+      }
+    });
+
+    // Responsive grid on window resize
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+      if (state && gameScreen.classList.contains('active')) {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+          const { cols, cellSize } = calculateGridLayout();
+          gameGrid.style.gridTemplateColumns = `repeat(${cols}, ${cellSize})`;
+        }, 100);
+      }
+    });
+
+  })();
+  </script>
+</body>
+</html>
